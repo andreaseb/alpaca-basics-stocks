@@ -1,0 +1,9 @@
+{
+    "symbol": "SPY",
+    "short_window": 20,
+    "long_window": 50,
+    "qty": 1.0,
+    "interval": 60,
+    "once": false,
+    "paper": true
+}

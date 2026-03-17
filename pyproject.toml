@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "alpaca-basics-stocks"
+version = "0.1.0"
+description = "Alpaca trading bot with moving-average signal strategy"
+requires-python = ">=3.11"
+dependencies = [
+    "alpaca-py",
+    "pandas",
+    "configparser",
+    "pytz",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+]
+
+[project.scripts]
+trading-bot = "src.main:main"
+backtest = "src.evaluation.evaluate:main"
+
+[tool.setuptools.packages.find]
+include = ["src*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

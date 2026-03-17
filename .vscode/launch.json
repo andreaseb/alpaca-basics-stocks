@@ -1,0 +1,28 @@
+{
+    // Use IntelliSense to learn about possible attributes.
+    // Hover to view descriptions of existing attributes.
+    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Evaluate Moving Average Signal",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "src/evaluation/evaluate.py",
+            "console": "integratedTerminal",
+            "args": [
+                "--config", "configuration/evaluation/backtest.json"
+            ]
+        },
+        {
+            "name": "Tradingbot Moving Average Signal",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "src/main.py",
+            "console": "integratedTerminal",
+            "args": [
+                "--config", "configuration/trading/trading.json"
+            ]
+        }
+    ]
+}

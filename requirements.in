@@ -1,0 +1,4 @@
+configparser
+pytz
+alpaca-py
+pytest
