@@ -1,0 +1,12 @@
+{
+  "epochs": 10,
+  "lr": 0.001,
+  "batch_size": 32,
+  "model_path": "out/model.pt",
+  "train_data": "out/train_X.npy",
+  "train_labels": "out/train_y.npy",
+  "val_data": "out/val_X.npy",
+  "val_labels": "out/val_y.npy",
+  "logfile": "out/train.log",
+  "resume": false
+}

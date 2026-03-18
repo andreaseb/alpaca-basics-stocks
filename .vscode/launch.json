@@ -8,7 +8,7 @@
             "name": "Evaluate Moving Average Signal",
             "type": "debugpy",
             "request": "launch",
-            "program": "src/evaluation/evaluate.py",
+            "module": "src.evaluation.evaluate",
             "console": "integratedTerminal",
             "args": [
                 "--config", "configuration/evaluation/backtest.json"
@@ -18,11 +18,24 @@
             "name": "Tradingbot Moving Average Signal",
             "type": "debugpy",
             "request": "launch",
-            "program": "src/main.py",
+            "module": "src.main",
             "console": "integratedTerminal",
             "args": [
                 "--config", "configuration/trading/trading.json"
             ]
+        },
+        {
+            "name": "Extract Stock Features",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "src/ml/data/extract_features.py",
+            "console": "integratedTerminal",
+            "args": [
+                "--config", "configuration/features/extract.json"
+            ],
+            "env": {
+                "PYTHONPATH": "."
+            }
         }
     ]
 }

@@ -9,6 +9,7 @@ from enum import Enum
 import pandas as pd
 from alpaca.data.requests import StockBarsRequest
 from alpaca.data.timeframe import TimeFrame
+from alpaca.data.enums import DataFeed
 
 from ..api.alpaca_connection import AlpacaConnection
 
@@ -60,11 +61,15 @@ class MovingAverageSignal:
         # Fetch extra bars as a buffer for weekends / holidays.
         lookback_days = int(self.long_window * 2)
         start = datetime.now() - timedelta(days=lookback_days)
+        # Free-tier Alpaca data is delayed by 15 minutes.
+        end = datetime.now() - timedelta(minutes=16)
 
         request = StockBarsRequest(
             symbol_or_symbols=self.symbol,
             timeframe=self.timeframe,
             start=start,
+            end=end,
+            feed=DataFeed.IEX,
         )
         barset = self.connection.get_bars(request)
         df = barset.df

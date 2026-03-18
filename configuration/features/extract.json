@@ -1,0 +1,9 @@
+{
+  "out_X": "out/train_X.npy",
+  "out_y": "out/train_y.npy",
+  "symbol": "SPY",
+  "short_window": 20,
+  "long_window": 50,
+  "start": "2024-01-01",
+  "end": null
+}

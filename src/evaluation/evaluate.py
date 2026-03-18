@@ -3,7 +3,7 @@
 import json
 import logging
 from configparser import ConfigParser
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 from ..api.alpaca_connection import AlpacaConnection
@@ -27,7 +27,7 @@ def main() -> None:
 
     start = datetime.strptime(cfg.get("start", "2024-01-01"), "%Y-%m-%d")
     end_str = cfg.get("end")
-    end = datetime.strptime(end_str, "%Y-%m-%d") if end_str else datetime.now()
+    end = datetime.strptime(end_str, "%Y-%m-%d") if end_str else (datetime.now() - timedelta(minutes=16))
 
     config_parser = ConfigParser()
     config_parser.read("secrets.ini")

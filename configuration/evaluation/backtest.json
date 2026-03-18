@@ -2,7 +2,7 @@
     "symbol": "SPY",
     "short_window": 20,
     "long_window": 50,
-    "start": "2024-01-01",
+    "start": "2025-01-01",
     "end": null,
     "initial_cash": 100000.0,
     "qty_per_trade": 1.0,

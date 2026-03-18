@@ -4,11 +4,12 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timedelta
 
 import pandas as pd
 from alpaca.data.requests import StockBarsRequest
 from alpaca.data.timeframe import TimeFrame
+from alpaca.data.enums import DataFeed
 
 from ..api.alpaca_connection import AlpacaConnection
 from ..signals.moving_average_signal import Signal
@@ -96,7 +97,8 @@ class Backtester:
         self.short_window = short_window
         self.long_window = long_window
         self.start = start or datetime(2024, 1, 1)
-        self.end = end or datetime.now()
+        # Free-tier Alpaca data is delayed by 15 minutes.
+        self.end = end
         self.timeframe = timeframe
         self.initial_cash = initial_cash
         self.qty_per_trade = qty_per_trade
@@ -107,8 +109,6 @@ class Backtester:
         Requests extra bars before ``self.start`` so the long SMA is
         available from the first evaluation date.
         """
-        from datetime import timedelta
-
         buffer_days = int(self.long_window * 2.5)
         fetch_start = self.start - timedelta(days=buffer_days)
 
@@ -117,6 +117,7 @@ class Backtester:
             timeframe=self.timeframe,
             start=fetch_start,
             end=self.end,
+            feed=DataFeed.IEX,
         )
         barset = self.connection.get_bars(request)
         df = barset.df
