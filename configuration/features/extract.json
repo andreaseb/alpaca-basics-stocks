@@ -5,5 +5,7 @@
   "short_window": 20,
   "long_window": 50,
   "start": "2024-01-01",
-  "end": null
+  "end": null,
+  "timeframe": "Hour",
+  "seq_len": 30
 }

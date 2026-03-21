@@ -25,6 +25,16 @@
             ]
         },
         {
+            "name": "Train on Stock Data",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "src.ml.training.train",
+            "console": "integratedTerminal",
+            "args": [
+                "--config", "configuration/ml/train.json"
+            ]
+        },
+        {
             "name": "Extract Stock Features",
             "type": "debugpy",
             "request": "launch",

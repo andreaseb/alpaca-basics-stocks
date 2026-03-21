@@ -5,5 +5,10 @@
     "qty": 1.0,
     "interval": 60,
     "once": false,
-    "paper": true
+    "paper": true,
+    "model_path": "out/model.pt",
+    "input_size": 10,
+    "seq_len": 30,
+    "feature_cols": ["open", "close", "high", "low", "volume", "sma_short", "sma_long", "sma_cross"],
+    "timeframe": "Hour"
 }

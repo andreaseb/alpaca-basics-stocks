@@ -8,5 +8,6 @@
   "val_data": "out/val_X.npy",
   "val_labels": "out/val_y.npy",
   "logfile": "out/train.log",
-  "resume": false
+  "resume": false,
+  "val_split": 0.2
 }

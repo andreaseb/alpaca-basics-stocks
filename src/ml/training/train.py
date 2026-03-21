@@ -1,12 +1,14 @@
+import logging
+
 import torch
 from torch.utils.data import DataLoader
 import torch.nn.functional as F
 import os
 import argparse
 import numpy as np
-from ml.model.lstm_classifier import LSTMClassifier
-from ml.data.timeseries_dataset import TimeSeriesDataset
-from ml.training.utils import setup_logging, save_model, load_model, save_numpy, load_numpy
+from ..model.lstm_classifier import LSTMClassifier
+from ..data.timeseries_dataset import TimeSeriesDataset
+from ..training.utils import setup_logging, save_model, load_model, save_numpy, load_numpy
 
 
 def train_model(model, train_loader, val_loader, epochs, lr, device, log=None):
@@ -77,7 +79,8 @@ if __name__ == "__main__":
     setup_logging(cfg['logfile'])
     log = logging.getLogger("train")
 
-    # Daten laden oder Dummy-Daten erzeugen
+
+    # Daten laden
     if os.path.exists(cfg['train_data']) and os.path.exists(cfg['train_labels']):
         X = load_numpy(cfg['train_data'])
         y = load_numpy(cfg['train_labels'])
@@ -91,17 +94,21 @@ if __name__ == "__main__":
         save_numpy(y, cfg['train_labels'])
         log.info("Dummy-Trainingsdaten erzeugt und gespeichert.")
 
-    if os.path.exists(cfg['val_data']) and os.path.exists(cfg['val_labels']):
+    # Dynamischer Split, falls keine val_data/val_labels existieren
+    val_split = float(cfg.get('val_split', 0.2))
+    n = len(X)
+    split_idx = int(n * (1 - val_split))
+    if os.path.exists(cfg.get('val_data', '')) and os.path.exists(cfg.get('val_labels', '')):
         X_val = load_numpy(cfg['val_data'])
         y_val = load_numpy(cfg['val_labels'])
         log.info(f"Validierungsdaten geladen: {X_val.shape}, {y_val.shape}")
+        X_train, y_train = X, y
     else:
-        X_val, y_val = X, y
-        save_numpy(X_val, cfg['val_data'])
-        save_numpy(y_val, cfg['val_labels'])
-        log.info("Dummy-Validierungsdaten erzeugt und gespeichert.")
+        X_train, X_val = X[:split_idx], X[split_idx:]
+        y_train, y_val = y[:split_idx], y[split_idx:]
+        log.info(f"Train/Val Split: {X_train.shape}, {X_val.shape}")
 
-    train_dataset = TimeSeriesDataset(X, y)
+    train_dataset = TimeSeriesDataset(X_train, y_train)
     val_dataset = TimeSeriesDataset(X_val, y_val)
     train_loader = DataLoader(train_dataset, batch_size=cfg['batch_size'], shuffle=True)
     val_loader = DataLoader(val_dataset, batch_size=cfg['batch_size'])

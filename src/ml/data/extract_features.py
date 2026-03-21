@@ -55,6 +55,19 @@ def main():
         start = datetime.strptime(cfg['start'], "%Y-%m-%d")
     if cfg.get('end'):
         end = datetime.strptime(cfg['end'], "%Y-%m-%d")
+    # TimeFrame aus Konfiguration lesen (Standard: 'Day')
+    from alpaca.data.timeframe import TimeFrame
+    tf_str = cfg.get('timeframe', 'Day')
+    # Unterstützte Werte: 'Minute', 'Hour', 'Day', 'Week', 'Month'
+    tf_map = {
+        'Minute': TimeFrame.Minute,
+        'Hour': TimeFrame.Hour,
+        'Day': TimeFrame.Day,
+        'Week': TimeFrame.Week,
+        'Month': TimeFrame.Month
+    }
+    timeframe = tf_map.get(tf_str, TimeFrame.Day)
+
     bt = Backtester(
         connection=conn,
         symbol=cfg['symbol'],
@@ -62,6 +75,7 @@ def main():
         long_window=cfg['long_window'],
         start=start,
         end=end,
+        timeframe=timeframe,
     )
     df = bt._fetch_bars()
     df["sma_short"] = df["close"].rolling(window=cfg['short_window']).mean()
@@ -90,13 +104,23 @@ def main():
     if "trade_count" in df.columns:
         feature_cols.append("trade_count")
     feature_cols += ["sma_short", "sma_long", "sma_cross"]
-    features = df[feature_cols].values
-    labels = df["signal"].map(signal_to_label).values
+    # Rolling-Window-Feature-Export
+    seq_len = cfg.get('seq_len', 30)
+    feature_arr = df[feature_cols].values
+    label_arr = df["signal"].map(signal_to_label).values
+
+    X_seq = []
+    y_seq = []
+    for i in range(seq_len - 1, len(df)):
+        X_seq.append(feature_arr[i - seq_len + 1:i + 1])  # shape: (seq_len, n_features)
+        y_seq.append(label_arr[i])  # Label: Signal am letzten Zeitpunkt
+    X_seq = np.stack(X_seq)  # shape: (n_samples, seq_len, n_features)
+    y_seq = np.array(y_seq)
 
     os.makedirs(os.path.dirname(cfg['out_X']), exist_ok=True)
-    np.save(cfg['out_X'], features)
-    np.save(cfg['out_y'], labels)
-    print(f"Features gespeichert: {cfg['out_X']}  Labels: {cfg['out_y']}")
+    np.save(cfg['out_X'], X_seq)
+    np.save(cfg['out_y'], y_seq)
+    print(f"Features (Rolling Window) gespeichert: {cfg['out_X']}  Labels: {cfg['out_y']}")
 
 if __name__ == "__main__":
     main()
